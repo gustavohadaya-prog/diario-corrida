@@ -156,6 +156,8 @@ def calcular_tempo_total(corridas):
 
 
 def calcular_pace_medio(corridas):
+    if len(corridas) == 0:
+        return None
     tempo_total = calcular_tempo_total(corridas)
     distancia_total = calcular_distancia_total(corridas)
 

@@ -19,7 +19,7 @@ Projeto desenvolvido durante meus estudos de programação e fundamentos de comp
 ## Tecnologias
 
 - Python.
-- Módulos da biblioteca padrão: `json`, `datetime` e `os`.
+- Módulos da biblioteca padrão: `json`, `datetime`, `os` e `math`.
 - Arquivos JSON para armazenar os dados.
 
 O ambiente usado no desenvolvimento é Windows, Python 3.15 e VS Code. O programa não utiliza bibliotecas externas.
@@ -43,9 +43,18 @@ Os backups usam nomes como `backup-2026-10-30_19-18-01.json` e ficam na mesma pa
 
 O `.gitignore` mantém os dados de uso, os backups e os arquivos temporários fora do histórico do Git.
 
-## Próximas etapas
+## Estado atual e próximos passos
 
-- Organizar o código e os testes.
-- Separar a lógica do programa da interação com o usuário.
-- Criar uma interface gráfica.
-- Preparar uma versão executável para distribuição.
+O programa funciona pelo terminal. A próxima meta é concluir
+a primeira versão do núcleo e começar a interface gráfica.
+
+- [x] Implementar cadastro, edição, exclusão, resumos e backups.
+- [x] Permitir importar as funções sem iniciar o menu.
+- [x] Compartilhar a formatação das corridas entre as listagens.
+- [x] Separar o cálculo do resumo de sua exibição.
+- [x] Separar a validação de uma corrida da leitura do arquivo.
+- [x] Verificar rejeição de infinito e resumo com lista vazia.
+- [ ] Concluir a conferência dos fluxos de salvamento e carregamento.
+- [ ] Registrar a primeira versão estável do núcleo.
+- [ ] Criar a primeira janela gráfica e integrar as funcionalidades.
+- [ ] Preparar uma versão executável para distribuição.

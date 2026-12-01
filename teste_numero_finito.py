@@ -14,4 +14,13 @@ except ValueError as erro:
     print(f"Arquivo rejeitado: {erro}")
 else:
     raise AssertionError("Valor infinito foi aceito indevidamente.")
-    
+
+corrida_valida = {
+    "distancia_km" : 5.0,
+    "tempo_min" : 30.0,
+    "pace" : 6.0,
+    "data" : "2023-10-01",
+}
+
+diario_corrida.validar_corrida(corrida_valida)
+print("Corrida válida foi aceita corretamente.")

@@ -268,35 +268,40 @@ def checar_menu():
 
 
 
+def validar_corrida(corrida):
+    if not isinstance(corrida, dict):
+        raise ValueError("A corrida deve ser um dicionário.")
+    chaves_obrigatorias = ["distancia_km", "tempo_min", "pace"]
+    for chave in chaves_obrigatorias:
+        if chave not in corrida:
+            raise ValueError(chave)
+        valor = corrida[chave]
+        valores_permitidos = [int, float]
+        if type(valor) not in valores_permitidos:
+            raise ValueError(f"{chave} deve ser um número.")
+        if type(valor) == float and not math.isfinite(valor):
+            raise ValueError(f"{chave} deve ser um número finito.")
+        if not valor > 0:
+            raise ValueError(f"{chave} deve ser maior que zero")
+    if "data" in corrida:
+        if not isinstance(corrida["data"], str):
+            raise ValueError("Data não esta em str")
+        try:
+            datetime.datetime.strptime(corrida["data"], "%Y-%m-%d")
+        except ValueError:
+            raise ValueError("Data inválida")
+        
+        
+
+
 def carregar_corridas(local_arquivo, permitir_ausente=True):
     try:
         with open(local_arquivo, "r", encoding="utf-8") as arquivo:
             dados = json.load(arquivo)
             if not isinstance(dados, list):
                 raise ValueError("O arquivo deve conter uma lista de corridas")
-            chaves_obrigatorias = ["distancia_km", "tempo_min", "pace"]
             for dado in dados:
-                if not isinstance(dado, dict):
-                    raise ValueError("Cada corrida da lista deve ser um dicionário.")  
-                for chave in chaves_obrigatorias:
-                    if chave not in dado:
-                        raise ValueError(chave)
-                    
-                    valor = dado[chave]    
-                    valores_permitidos = [int, float] 
-                    if type(valor) not in valores_permitidos:
-                        raise ValueError(f"{chave} deve ser um número.")
-                    if type(valor) == float and not math.isfinite(valor):
-                        raise ValueError(f"{chave} deve ser um número finito.")
-                    if not valor > 0:
-                        raise ValueError(f"{chave} deve ser maior que zero")
-                if "data" in dado:
-                    if not isinstance(dado["data"], str):
-                        raise ValueError("Data não esta em str")
-                    try:
-                        datetime.datetime.strptime(dado["data"], "%Y-%m-%d")
-                    except ValueError:
-                        raise ValueError("Data inválida")                    
+                validar_corrida(dado)
             return dados
     except FileNotFoundError:
         if permitir_ausente == True:

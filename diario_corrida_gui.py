@@ -1,15 +1,9 @@
 import tkinter as tk
 import diario_corrida as dc
+import os 
 
-
-corrida_exemplo = {
-    "distancia_km": 5.0,
-    "tempo_min": 30.0,
-    "pace": 6.0,
-    "data": "2026-12-01",
-}
-
-texto_corrida = dc.formatar_corrida(corrida_exemplo)
+caminho_arquivo = os.path.join(os.path.dirname(__file__), "corridas.json")
+corridas = dc.carregar_corridas(caminho_arquivo)
 
 janela = tk.Tk()
 janela.title("Diário de Corrida")
@@ -17,9 +11,14 @@ janela.geometry("600x400")
 titulo = tk.Label(janela, text="Meus treinos")
 titulo.pack()
 
-linha_corrida = tk.Label(janela, text=texto_corrida)
-linha_corrida.pack()
-
+if not corridas:
+    mensagem_corridas_vazia = tk.Label(janela, text="Nenhuma corrida registrada.")
+    mensagem_corridas_vazia.pack()
+else:
+    for corrida in corridas:
+        texto_corrida = dc.formatar_corrida(corrida)
+        linha_corrida = tk.Label(janela, text=texto_corrida)
+        linha_corrida.pack()
 
 
 botao_sair = tk.Button(janela, text="Sair", command=janela.destroy)

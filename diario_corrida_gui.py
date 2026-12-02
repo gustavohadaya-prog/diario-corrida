@@ -47,6 +47,22 @@ linha_resumo_pace = tk.Label(janela, text=resumo_txt_pace)
 linha_resumo_pace.pack()
 
 
+linha_entrada_distancia = tk.Label(janela, text="Distância percorrida (km): ")
+linha_entrada_distancia.pack()
+entrada_distancia = tk.Entry(janela)
+entrada_distancia.pack()
+
+def ler_distancia():
+    texto_distancia = entrada_distancia.get()
+    distancia = float(texto_distancia)
+
+    print(distancia, type(distancia))
+
+    
+
+botao_ler = tk.Button(janela,text="Ler distancia", command=ler_distancia)
+botao_ler.pack()
+
 
 
 botao_sair = tk.Button(janela, text="Sair", command=janela.destroy)

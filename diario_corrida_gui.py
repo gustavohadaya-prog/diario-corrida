@@ -21,6 +21,34 @@ else:
         linha_corrida.pack()
 
 
+resumo = dc.calcular_resumo(corridas)
+titulo_resumo = tk.Label(janela, text="Resumo das corridas")
+titulo_resumo.pack()
+
+resumo_txt_quantidade= f"Quantidade de corridas: {resumo['numero_corridas']}"
+linha_resumo_quantidade = tk.Label(janela, text=resumo_txt_quantidade)
+linha_resumo_quantidade.pack()
+
+resumo_txt_distancia= f"Distância total: {resumo['distancia_total']} km" 
+linha_resumo_distancia = tk.Label(janela, text=resumo_txt_distancia)
+linha_resumo_distancia.pack()
+
+resumo_txt_tempo= f"Tempo total: {resumo['tempo_total']} min"
+linha_resumo_tempo = tk.Label(janela, text=resumo_txt_tempo)
+linha_resumo_tempo.pack()   
+
+pace_medio = resumo["pace_medio"]
+if pace_medio is None:
+    resumo_txt_pace = "Pace médio: sem dados"
+else:
+    resumo_txt_pace = f"Pace médio: {dc.formatar_pace(pace_medio)}"
+
+linha_resumo_pace = tk.Label(janela, text=resumo_txt_pace)
+linha_resumo_pace.pack()
+
+
+
+
 botao_sair = tk.Button(janela, text="Sair", command=janela.destroy)
 botao_sair.pack(side="bottom")
 

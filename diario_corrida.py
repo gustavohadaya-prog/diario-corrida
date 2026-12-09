@@ -14,6 +14,14 @@ corridas = []
 # PEDIR -> CALCULAR -> FORMATAR
 
 #Pedir
+def converter_decimal_positivo(texto):
+    numero = float(texto)  
+    if numero > 0 and math.isfinite(numero):
+        return numero
+    raise ValueError
+
+
+
 def pedir_decimal(mensagem, valor_atual=None):
     if valor_atual is not None:
         mensagem = f"{mensagem}[atual: {valor_atual}; Enter para manter: ] "    

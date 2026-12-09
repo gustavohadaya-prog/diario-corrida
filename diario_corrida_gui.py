@@ -2,6 +2,20 @@ import tkinter as tk
 import diario_corrida as dc
 import os 
 
+
+def mostrar_pace():
+    texto_tempo_corrida = entrada_tempo.get()    # pega a entrada de tempo
+    texto_distancia_corrida = entrada_distancia.get()  # pega a entrada de distancia
+    try:
+        tempo = dc.converter_decimal_positivo(texto_tempo_corrida)  # converte para valor valido
+        distancia = dc.converter_decimal_positivo(texto_distancia_corrida) #converte para valor valido
+        pace = dc.calcular_pace(distancia, tempo) # calcula o pace com valores validos usando a função calcular pace do diario
+    except ValueError:
+        resultado_pace.config(text="Informe um tempo e uma distância válidos")
+    else:
+        resultado_pace.config(text=dc.formatar_pace(pace)) # adiciona o texto com resultado do pace calculado ao label antes vazio/ ou com valor anterior ou com aviso de valor inválido. 
+
+
 caminho_arquivo = os.path.join(os.path.dirname(__file__), "corridas.json")
 corridas = dc.carregar_corridas(caminho_arquivo)
 
@@ -52,16 +66,19 @@ linha_entrada_distancia.pack()
 entrada_distancia = tk.Entry(janela)
 entrada_distancia.pack()
 
-def ler_distancia():
-    texto_distancia = entrada_distancia.get()
-    distancia = float(texto_distancia)
 
-    print(distancia, type(distancia))
+linha_tempo = tk.Label(janela, text="Tempo(min)") ## cria o label
+linha_tempo.pack() # coloca na janela o label 
+entrada_tempo = tk.Entry(janela) # cria o campo para digitar o tempo
+entrada_tempo.pack() # coloca na janela o campo
 
-    
 
-botao_ler = tk.Button(janela,text="Ler distancia", command=ler_distancia)
-botao_ler.pack()
+botao_ler_distancia_e_tempo = tk.Button(janela, text="Calcular pace", command=mostrar_pace)
+botao_ler_distancia_e_tempo.pack()
+
+resultado_pace = tk.Label(janela, text="")
+resultado_pace.pack()
+
 
 
 

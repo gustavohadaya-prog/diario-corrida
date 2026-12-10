@@ -35,15 +35,23 @@ def salvar_treino():
         return
     copia_corridas = corridas.copy()
     copia_corridas.append(corrida)
-    caminho_teste = os.path.join(os.path.dirname(__file__), "corridas_teste_gui.json")
+    
     try:
-        dc.salvar_corridas(copia_corridas, caminho_teste)
+        dc.salvar_corridas(copia_corridas, caminho_arquivo)
     except OSError:
         resultado_pace.config(text="Não foi possível salvar o treino.")
     else:
         corridas.append(corrida)
+        if len(corridas) == 1:
+            mensagem_corridas_vazia.destroy()
+        lista_treinos.insert(tk.END, dc.formatar_corrida(corrida))
         linha_resumo_quantidade.config(text=f"Quantidade de corridas: {len(corridas)}")
-        resultado_pace.config(text="Treino salvo no arquivo de teste.")
+        resumo = dc.calcular_resumo(corridas)
+        linha_resumo_distancia.config(text=f"Distância total: {resumo['distancia_total']} km")
+        linha_resumo_tempo.config(text=f"Tempo total: {resumo['tempo_total']} min")
+        linha_resumo_pace.config(text=f"Pace médio: {dc.formatar_pace(resumo['pace_medio'])}")
+        resultado_pace.config(text="Treino salvo.")
+        
 
 caminho_arquivo = os.path.join(os.path.dirname(__file__), "corridas.json")
 corridas = dc.carregar_corridas(caminho_arquivo)
@@ -54,14 +62,23 @@ janela.geometry("600x400")
 titulo = tk.Label(janela, text="Meus treinos")
 titulo.pack()
 
+quadro_treinos = tk.Frame(janela)
+quadro_treinos.pack()
+
+lista_treinos = tk.Listbox(quadro_treinos, height=4, width=60)
+lista_treinos.pack(side="left")
+barra_treinos = tk.Scrollbar(quadro_treinos, orient="vertical")
+barra_treinos.pack(side="right", fill="y")
+barra_treinos.config(command=lista_treinos.yview) # Barra → lista: ao arrastar a barra, yview muda quais linhas estão visíveis.
+lista_treinos.config(yscrollcommand=barra_treinos.set) # Lista → barra: ao rolar com a rodinha do mouse, set atualiza a posição do indicador na barra.
+
 if not corridas:
     mensagem_corridas_vazia = tk.Label(janela, text="Nenhuma corrida registrada.")
     mensagem_corridas_vazia.pack()
 else:
     for corrida in corridas:
         texto_corrida = dc.formatar_corrida(corrida)
-        linha_corrida = tk.Label(janela, text=texto_corrida)
-        linha_corrida.pack()
+        lista_treinos.insert(tk.END, texto_corrida)
 
 
 resumo = dc.calcular_resumo(corridas)

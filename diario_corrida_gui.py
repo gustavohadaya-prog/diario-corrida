@@ -1,20 +1,49 @@
 import tkinter as tk
 import diario_corrida as dc
 import os 
+import datetime
 
 
 def mostrar_pace():
     texto_tempo_corrida = entrada_tempo.get()    # pega a entrada de tempo
     texto_distancia_corrida = entrada_distancia.get()  # pega a entrada de distancia
+    texto_data = entrada_data.get() # pega a data
     try:
         tempo = dc.converter_decimal_positivo(texto_tempo_corrida)  # converte para valor valido
         distancia = dc.converter_decimal_positivo(texto_distancia_corrida) #converte para valor valido
         pace = dc.calcular_pace(distancia, tempo) # calcula o pace com valores validos usando a função calcular pace do diario
     except ValueError:
         resultado_pace.config(text="Informe um tempo e uma distância válidos")
-    else:
-        resultado_pace.config(text=dc.formatar_pace(pace)) # adiciona o texto com resultado do pace calculado ao label antes vazio/ ou com valor anterior ou com aviso de valor inválido. 
+    else:        
+        try:
+            data = datetime.datetime.strptime(texto_data, "%d/%m/%Y")
+        except ValueError:
+            resultado_pace.config(text="Informe uma data válida (DD/MM/AAAA).")
+        else:
+            resultado_pace.config(text=dc.formatar_pace(pace))    # adiciona o texto com resultado do pace calculado ao label antes vazio/ ou com valor anterior ou com aviso de valor inválido. 
+            corrida = {
+                "distancia_km" : distancia,
+                "tempo_min" : tempo,
+                "pace" : pace,
+                "data": data.strftime("%Y-%m-%d"),
+            }
+            return corrida
 
+def salvar_treino():
+    corrida = mostrar_pace()
+    if corrida is None:
+        return
+    copia_corridas = corridas.copy()
+    copia_corridas.append(corrida)
+    caminho_teste = os.path.join(os.path.dirname(__file__), "corridas_teste_gui.json")
+    try:
+        dc.salvar_corridas(copia_corridas, caminho_teste)
+    except OSError:
+        resultado_pace.config(text="Não foi possível salvar o treino.")
+    else:
+        corridas.append(corrida)
+        linha_resumo_quantidade.config(text=f"Quantidade de corridas: {len(corridas)}")
+        resultado_pace.config(text="Treino salvo no arquivo de teste.")
 
 caminho_arquivo = os.path.join(os.path.dirname(__file__), "corridas.json")
 corridas = dc.carregar_corridas(caminho_arquivo)
@@ -72,12 +101,20 @@ linha_tempo.pack() # coloca na janela o label
 entrada_tempo = tk.Entry(janela) # cria o campo para digitar o tempo
 entrada_tempo.pack() # coloca na janela o campo
 
+linha_data = tk.Label(janela, text="Data do treino (DD/MM/AAAA)")
+linha_data.pack()
+entrada_data = tk.Entry(janela)
+entrada_data.pack()
 
-botao_ler_distancia_e_tempo = tk.Button(janela, text="Calcular pace", command=mostrar_pace)
+botao_ler_distancia_e_tempo = tk.Button(janela, text="Prévia do treino", command=mostrar_pace)
 botao_ler_distancia_e_tempo.pack()
 
 resultado_pace = tk.Label(janela, text="")
 resultado_pace.pack()
+
+botao_salvar_treino = tk.Button(janela, text="Salvar Treino", command=salvar_treino)
+botao_salvar_treino.pack()
+
 
 
 

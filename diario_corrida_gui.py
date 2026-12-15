@@ -4,14 +4,14 @@ import os
 import datetime
 
 
-def mostrar_pace():
-    texto_tempo_corrida = entrada_tempo.get()    # pega a entrada de tempo
-    texto_distancia_corrida = entrada_distancia.get()  # pega a entrada de distancia
-    texto_data = entrada_data.get() # pega a data
+def mostrar_pace():    
+    texto_tempo_corrida = entrada_tempo.get()    
+    texto_distancia_corrida = entrada_distancia.get()  
+    texto_data = entrada_data.get() 
     try:
-        tempo = dc.converter_decimal_positivo(texto_tempo_corrida)  # converte para valor valido
-        distancia = dc.converter_decimal_positivo(texto_distancia_corrida) #converte para valor valido
-        pace = dc.calcular_pace(distancia, tempo) # calcula o pace com valores validos usando a função calcular pace do diario
+        tempo = dc.converter_decimal_positivo(texto_tempo_corrida)  
+        distancia = dc.converter_decimal_positivo(texto_distancia_corrida) 
+        pace = dc.calcular_pace(distancia, tempo) 
     except ValueError:
         resultado_pace.config(text="Informe um tempo e uma distância válidos")
     else:        
@@ -20,45 +20,93 @@ def mostrar_pace():
         except ValueError:
             resultado_pace.config(text="Informe uma data válida (DD/MM/AAAA).")
         else:
-            resultado_pace.config(text=dc.formatar_pace(pace))    # adiciona o texto com resultado do pace calculado ao label antes vazio/ ou com valor anterior ou com aviso de valor inválido. 
+            resultado_pace.config(text=dc.formatar_pace(pace))    
             corrida = {
                 "distancia_km" : distancia,
                 "tempo_min" : tempo,
                 "pace" : pace,
                 "data": data.strftime("%Y-%m-%d"),
             }
+            
             return corrida
 
 def salvar_treino():
+    global indice_em_edicao
     corrida = mostrar_pace()
+        
     if corrida is None:
-        return
+        return       
     copia_corridas = corridas.copy()
-    copia_corridas.append(corrida)
+    
+    if indice_em_edicao is not None:
+        copia_corridas[indice_em_edicao] = corrida
+    else:
+        copia_corridas.append(corrida)
     
     try:
         dc.salvar_corridas(copia_corridas, caminho_arquivo)
     except OSError:
         resultado_pace.config(text="Não foi possível salvar o treino.")
     else:
-        corridas.append(corrida)
-        if len(corridas) == 1:
-            mensagem_corridas_vazia.destroy()
-        lista_treinos.insert(tk.END, dc.formatar_corrida(corrida))
+        if indice_em_edicao is not None:
+            corridas[indice_em_edicao] = corrida
+        else:            
+            corridas.append(corrida)
+            if len(corridas) == 1:
+                mensagem_corridas_vazia.destroy()
+        atualizar_lista_treinos()
+        indice_em_edicao = None
+        limpar_campos()
         linha_resumo_quantidade.config(text=f"Quantidade de corridas: {len(corridas)}")
         resumo = dc.calcular_resumo(corridas)
         linha_resumo_distancia.config(text=f"Distância total: {resumo['distancia_total']} km")
         linha_resumo_tempo.config(text=f"Tempo total: {resumo['tempo_total']} min")
         linha_resumo_pace.config(text=f"Pace médio: {dc.formatar_pace(resumo['pace_medio'])}")
         resultado_pace.config(text="Treino salvo.")
-        
+
+def limpar_campos():    
+    entrada_distancia.delete(0, tk.END)
+    entrada_tempo.delete(0, tk.END)        
+    entrada_data.delete(0, tk.END)
+    
+def ver_selecao():
+    global indice_em_edicao
+    selecao = lista_treinos.curselection()   
+    if not selecao:                          
+        print("Selecione um treino")       
+        return                                                  
+    i = selecao[0]                                              
+    indice_em_edicao = i
+    treino = corridas[i]                                        
+    entrada_distancia.delete(0, tk.END)                        
+    entrada_distancia.insert(0, str(treino["distancia_km"]))    
+    entrada_tempo.delete(0, tk.END)                             
+    entrada_tempo.insert(0, str(treino["tempo_min"]))          
+    entrada_data.delete(0, tk.END)                              
+    
+    if "data" in treino:                                                          
+        data = datetime.datetime.strptime(treino["data"], "%Y-%m-%d")              
+        data_formatada = data.strftime("%d/%m/%Y")                                  
+        entrada_data.insert(0,data_formatada)                                       
+    
+    
+
+def atualizar_lista_treinos():
+    lista_treinos.delete(0, tk.END)
+    for corrida in corridas:
+        texto_corrida = dc.formatar_corrida(corrida)
+        lista_treinos.insert(tk.END, texto_corrida)
+    
+   
 
 caminho_arquivo = os.path.join(os.path.dirname(__file__), "corridas.json")
 corridas = dc.carregar_corridas(caminho_arquivo)
 
+indice_em_edicao = None # cria a variavel para armazenar o indice da corrida que sera editada #
+
 janela = tk.Tk()
 janela.title("Diário de Corrida")
-janela.geometry("600x400")
+janela.geometry("600x480")
 titulo = tk.Label(janela, text="Meus treinos")
 titulo.pack()
 
@@ -71,6 +119,9 @@ barra_treinos = tk.Scrollbar(quadro_treinos, orient="vertical")
 barra_treinos.pack(side="right", fill="y")
 barra_treinos.config(command=lista_treinos.yview) # Barra → lista: ao arrastar a barra, yview muda quais linhas estão visíveis.
 lista_treinos.config(yscrollcommand=barra_treinos.set) # Lista → barra: ao rolar com a rodinha do mouse, set atualiza a posição do indicador na barra.
+
+botao_ver_selecao =tk.Button(janela, text="Ver seleção.", command=ver_selecao)
+botao_ver_selecao.pack()
 
 if not corridas:
     mensagem_corridas_vazia = tk.Label(janela, text="Nenhuma corrida registrada.")

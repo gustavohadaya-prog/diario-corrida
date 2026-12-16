@@ -69,7 +69,7 @@ def limpar_campos():
     entrada_tempo.delete(0, tk.END)        
     entrada_data.delete(0, tk.END)
     
-def ver_selecao():
+def iniciar_edicao():
     global indice_em_edicao
     selecao = lista_treinos.curselection()   
     if not selecao:                          
@@ -97,7 +97,12 @@ def atualizar_lista_treinos():
         texto_corrida = dc.formatar_corrida(corrida)
         lista_treinos.insert(tk.END, texto_corrida)
     
-   
+
+def cancelar_edicao():
+    global indice_em_edicao
+    indice_em_edicao = None
+    limpar_campos()    
+    lista_treinos.selection_clear(0, tk.END)
 
 caminho_arquivo = os.path.join(os.path.dirname(__file__), "corridas.json")
 corridas = dc.carregar_corridas(caminho_arquivo)
@@ -120,8 +125,14 @@ barra_treinos.pack(side="right", fill="y")
 barra_treinos.config(command=lista_treinos.yview) # Barra → lista: ao arrastar a barra, yview muda quais linhas estão visíveis.
 lista_treinos.config(yscrollcommand=barra_treinos.set) # Lista → barra: ao rolar com a rodinha do mouse, set atualiza a posição do indicador na barra.
 
-botao_ver_selecao =tk.Button(janela, text="Ver seleção.", command=ver_selecao)
-botao_ver_selecao.pack()
+frame_botoes = tk.Frame(janela)
+frame_botoes.pack()
+
+botao_editar_treino = tk.Button(frame_botoes, text="Editar treino", command=iniciar_edicao)
+botao_editar_treino.pack(side="left")
+botao_cancelar_edicao = tk.Button(frame_botoes, text="Cancelar edição", command=cancelar_edicao) 
+botao_cancelar_edicao.pack(side="right")
+
 
 if not corridas:
     mensagem_corridas_vazia = tk.Label(janela, text="Nenhuma corrida registrada.")

@@ -1,50 +1,49 @@
 import tkinter as tk
 import diario_corrida as dc
-import os 
+import os
 import datetime
 from tkinter import messagebox
 
 
 
-def mostrar_pace():    
-    texto_tempo_corrida = entrada_tempo.get()    
-    texto_distancia_corrida = entrada_distancia.get()  
-    texto_data = entrada_data.get() 
+def mostrar_pace():
+    texto_tempo_corrida = entrada_tempo.get()
+    texto_distancia_corrida = entrada_distancia.get()
+    texto_data = entrada_data.get()
     try:
-        tempo = dc.converter_decimal_positivo(texto_tempo_corrida)  
-        distancia = dc.converter_decimal_positivo(texto_distancia_corrida) 
-        pace = dc.calcular_pace(distancia, tempo) 
+        tempo = dc.converter_decimal_positivo(texto_tempo_corrida)
+        distancia = dc.converter_decimal_positivo(texto_distancia_corrida)
+        pace = dc.calcular_pace(distancia, tempo)
     except ValueError:
         mensagem_status.config(text="Informe um tempo e uma distância válidos")
-    else:        
+    else:
         try:
             data = datetime.datetime.strptime(texto_data, "%d/%m/%Y")
         except ValueError:
             mensagem_status.config(text="Informe uma data válida (DD/MM/AAAA).")
         else:
-            mensagem_status.config(text=dc.formatar_pace(pace))    
+            mensagem_status.config(text=dc.formatar_pace(pace))
             corrida = {
                 "distancia_km" : distancia,
                 "tempo_min" : tempo,
                 "pace" : pace,
                 "data": data.strftime("%Y-%m-%d"),
             }
-            
+
             return corrida
 
 def salvar_treino():
-    global indice_em_edicao
     corrida = mostrar_pace()
-        
+
     if corrida is None:
-        return       
+        return
     copia_corridas = corridas.copy()
-    
+
     if indice_em_edicao is not None:
         copia_corridas[indice_em_edicao] = corrida
     else:
         copia_corridas.append(corrida)
-    
+
     try:
         dc.salvar_corridas(copia_corridas, caminho_arquivo)
     except OSError:
@@ -52,11 +51,10 @@ def salvar_treino():
     else:
         if indice_em_edicao is not None:
             corridas[indice_em_edicao] = corrida
-        else:            
-            corridas.append(corrida)            
+        else:
+            corridas.append(corrida)
+        encerrar_edicao()
         atualizar_lista_treinos()
-        indice_em_edicao = None
-        limpar_campos()
         atualizar_resumo()
         mensagem_status.config(text="Treino salvo.")
 
@@ -67,11 +65,11 @@ def atualizar_resumo():
     linha_resumo_tempo.config(text=f"Tempo total: {resumo['tempo_total']} min")
     pace_medio = resumo["pace_medio"]
     if pace_medio is None:
-        resumo_txt_pace = "Pace médio: sem dados"        
+        resumo_txt_pace = "Pace médio: sem dados"
     else:
         resumo_txt_pace = f"Pace médio: {dc.formatar_pace(pace_medio)}"
     linha_resumo_pace.config(text=resumo_txt_pace)
-    
+
 
 def excluir_treino():
     global corridas
@@ -89,45 +87,47 @@ def excluir_treino():
         corridas_atualizadas = corridas.copy()
         corridas_atualizadas.pop(indice_exclusao)
         try:
-            dc.salvar_corridas(corridas_atualizadas, caminho_arquivo)                    
+            dc.salvar_corridas(corridas_atualizadas, caminho_arquivo)
         except OSError:
             messagebox.showerror("Erro", "Não foi possível excluir o treino")
         else:
             corridas = corridas_atualizadas
             atualizar_lista_treinos()
             atualizar_resumo()
-            mensagem_status.config(text="Corrida excluída")            
+            mensagem_status.config(text="Corrida excluída")
 
-        
-        
-    
-    
-def limpar_campos():    
+
+
+
+
+def limpar_campos():
     entrada_distancia.delete(0, tk.END)
-    entrada_tempo.delete(0, tk.END)        
+    entrada_tempo.delete(0, tk.END)
     entrada_data.delete(0, tk.END)
-    
+
 def iniciar_edicao():
     global indice_em_edicao
-    selecao = lista_treinos.curselection()   
-    if not selecao:                          
-        print("Selecione um treino")       
-        return                                                  
-    i = selecao[0]                                              
-    indice_em_edicao = i
-    treino = corridas[i]                                        
-    entrada_distancia.delete(0, tk.END)                        
-    entrada_distancia.insert(0, str(treino["distancia_km"]))    
-    entrada_tempo.delete(0, tk.END)                             
-    entrada_tempo.insert(0, str(treino["tempo_min"]))          
-    entrada_data.delete(0, tk.END)                              
-    
-    if "data" in treino:                                                          
-        data = datetime.datetime.strptime(treino["data"], "%Y-%m-%d")              
-        data_formatada = data.strftime("%d/%m/%Y")                                  
-        entrada_data.insert(0,data_formatada)                                       
-    
-    
+    selecao = lista_treinos.curselection()
+    if not selecao:
+        print("Selecione um treino")
+        return
+    indice_em_edicao = selecao[0]
+    treino = corridas[indice_em_edicao]
+    mensagem_edicao.config(text=f"Editando corrida: {dc.formatar_corrida(treino)}")
+    mensagem_status.config(text="")
+
+    entrada_distancia.delete(0, tk.END)
+    entrada_distancia.insert(0, str(treino["distancia_km"]))
+    entrada_tempo.delete(0, tk.END)
+    entrada_tempo.insert(0, str(treino["tempo_min"]))
+    entrada_data.delete(0, tk.END)
+
+    if "data" in treino:
+        data = datetime.datetime.strptime(treino["data"], "%Y-%m-%d")
+        data_formatada = data.strftime("%d/%m/%Y")
+        entrada_data.insert(0, data_formatada)
+
+
 
 def atualizar_lista_treinos():
     if not corridas:
@@ -138,13 +138,15 @@ def atualizar_lista_treinos():
     for corrida in corridas:
         texto_corrida = dc.formatar_corrida(corrida)
         lista_treinos.insert(tk.END, texto_corrida)
-    
 
-def cancelar_edicao():
+
+def encerrar_edicao():
     global indice_em_edicao
     indice_em_edicao = None
-    limpar_campos()    
+    limpar_campos()
     lista_treinos.selection_clear(0, tk.END)
+    mensagem_edicao.config(text="")
+    mensagem_status.config(text="")
 
 caminho_arquivo = os.path.join(os.path.dirname(__file__), "corridas.json")
 corridas = dc.carregar_corridas(caminho_arquivo)
@@ -174,7 +176,7 @@ botao_editar_treino = tk.Button(frame_botoes, text="Editar treino", command=inic
 botao_editar_treino.pack(side="left")
 botao_excluir_treino = tk.Button(frame_botoes, text="Excluir treino", command=excluir_treino)
 botao_excluir_treino.pack(side="right")
-botao_cancelar_edicao = tk.Button(frame_botoes, text="Cancelar edição", command=cancelar_edicao) 
+botao_cancelar_edicao = tk.Button(frame_botoes, text="Cancelar edição", command=encerrar_edicao)
 botao_cancelar_edicao.pack(side="right")
 
 
@@ -190,13 +192,13 @@ resumo_txt_quantidade= f"Quantidade de corridas: {resumo['numero_corridas']}"
 linha_resumo_quantidade = tk.Label(janela, text=resumo_txt_quantidade)
 linha_resumo_quantidade.pack()
 
-resumo_txt_distancia= f"Distância total: {resumo['distancia_total']} km" 
+resumo_txt_distancia= f"Distância total: {resumo['distancia_total']} km"
 linha_resumo_distancia = tk.Label(janela, text=resumo_txt_distancia)
 linha_resumo_distancia.pack()
 
 resumo_txt_tempo= f"Tempo total: {resumo['tempo_total']} min"
 linha_resumo_tempo = tk.Label(janela, text=resumo_txt_tempo)
-linha_resumo_tempo.pack()   
+linha_resumo_tempo.pack()
 
 pace_medio = resumo["pace_medio"]
 if pace_medio is None:
@@ -207,15 +209,18 @@ else:
 linha_resumo_pace = tk.Label(janela, text=resumo_txt_pace)
 linha_resumo_pace.pack()
 
+mensagem_edicao = tk.Label(janela, text="")
+mensagem_edicao.pack()
 
 linha_entrada_distancia = tk.Label(janela, text="Distância percorrida (km): ")
 linha_entrada_distancia.pack()
+
 entrada_distancia = tk.Entry(janela)
 entrada_distancia.pack()
 
 
 linha_tempo = tk.Label(janela, text="Tempo(min)") ## cria o label
-linha_tempo.pack() # coloca na janela o label 
+linha_tempo.pack() # coloca na janela o label
 entrada_tempo = tk.Entry(janela) # cria o campo para digitar o tempo
 entrada_tempo.pack() # coloca na janela o campo
 

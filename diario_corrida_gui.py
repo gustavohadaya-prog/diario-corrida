@@ -78,7 +78,7 @@ def excluir_treino():
         return
     selecao = lista_treinos.curselection()
     if not selecao:
-        print("Selecione um treino")
+        mensagem_status.config(text="Selecione um treino para excluir")
         return
     indice_exclusao = selecao[0]
     texto_corrida = dc.formatar_corrida(corridas[indice_exclusao])
@@ -107,9 +107,12 @@ def limpar_campos():
 
 def iniciar_edicao():
     global indice_em_edicao
+    if indice_em_edicao is not None:
+        mensagem_status.config(text="Existe uma edição em andamento. Salve ou cancele primeiro.")
+        return
     selecao = lista_treinos.curselection()
     if not selecao:
-        print("Selecione um treino")
+        mensagem_status.config(text="Selecione um treino para editar")
         return
     indice_em_edicao = selecao[0]
     treino = corridas[indice_em_edicao]

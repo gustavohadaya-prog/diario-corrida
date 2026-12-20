@@ -7,6 +7,7 @@ import datetime
 import os
 
 import math
+import calendar
 
 #################
 corridas = []
@@ -252,6 +253,15 @@ def filtrar_periodo(corridas, data_inicial, data_final):
 
     return corridas_por_periodo
 
+def obter_ultimo_dia_mes(ano, mes):
+    return calendar.monthrange(ano, mes)[1]
+
+def calcular_resumo_mensal(corridas, ano, mes):
+    ultimo_dia = obter_ultimo_dia_mes(ano, mes)
+    data_inicial = datetime.datetime(ano, mes, 1)
+    data_final = datetime.datetime(ano, mes, ultimo_dia)
+    corridas_do_mes = filtrar_periodo(corridas, data_inicial, data_final)
+    return calcular_resumo(corridas_do_mes)
 
 #MENU
 def mostrar_menu():

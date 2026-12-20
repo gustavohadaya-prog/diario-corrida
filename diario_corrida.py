@@ -263,7 +263,16 @@ def calcular_resumo_mensal(corridas, ano, mes):
     corridas_do_mes = filtrar_periodo(corridas, data_inicial, data_final)
     return calcular_resumo(corridas_do_mes)
 
-#MENU
+
+def obter_anos_disponiveis(corridas):
+    anos = set()
+    for corrida in corridas:
+        if "data" in corrida:
+            data = datetime.datetime.strptime(corrida["data"], "%Y-%m-%d")
+            anos.add(data.year)
+    return sorted(anos, reverse=True)
+
+
 def mostrar_menu():
     print("1 - Adicionar corrida.")
     print("2 - Listar corridas. ")

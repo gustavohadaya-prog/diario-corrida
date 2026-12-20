@@ -3,8 +3,22 @@ import diario_corrida as dc
 import os
 import datetime
 from tkinter import messagebox
+from tkinter import ttk
 
-
+meses = [
+    "Janeiro",
+    "Fevereiro",
+    "Março",
+    "Abril",
+    "Maio",
+    "Junho",
+    "Julho",
+    "Agosto",
+    "Setembro",
+    "Outubro",
+    "Novembro",
+    "Dezembro",
+]
 
 def mostrar_pace():
     texto_tempo_corrida = entrada_tempo.get()
@@ -55,12 +69,12 @@ def salvar_treino():
             corridas.append(corrida)
         encerrar_edicao()
         atualizar_lista_treinos()
-        atualizar_resumo()
+        mostrar_resumo_geral()
         mensagem_status.config(text="Treino salvo.")
 
-def atualizar_resumo():
-    linha_resumo_quantidade.config(text=f"Quantidade de corridas: {len(corridas)}")
-    resumo = dc.calcular_resumo(corridas)
+
+def atualizar_resumo(resumo):
+    linha_resumo_quantidade.config(text=f"Quantidade de corridas: {resumo['numero_corridas']}")
     linha_resumo_distancia.config(text=f"Distância total: {resumo['distancia_total']} km")
     linha_resumo_tempo.config(text=f"Tempo total: {resumo['tempo_total']} min")
     pace_medio = resumo["pace_medio"]
@@ -93,17 +107,15 @@ def excluir_treino():
         else:
             corridas = corridas_atualizadas
             atualizar_lista_treinos()
-            atualizar_resumo()
+            mostrar_resumo_geral()
             mensagem_status.config(text="Corrida excluída")
-
-
-
 
 
 def limpar_campos():
     entrada_distancia.delete(0, tk.END)
     entrada_tempo.delete(0, tk.END)
     entrada_data.delete(0, tk.END)
+
 
 def iniciar_edicao():
     global indice_em_edicao
@@ -151,6 +163,30 @@ def encerrar_edicao():
     mensagem_edicao.config(text="")
     mensagem_status.config(text="")
 
+
+def consultar_resumo_mensal():
+    texto_mes = seletor_mes.get()
+    if not texto_mes:
+        mensagem_status.config(text="Selecione um mês.")
+        return
+    texto_ano = seletor_ano.get()
+    if not texto_ano:
+        mensagem_status.config(text="Selecione um ano.")
+        return
+    mensagem_status.config(text="")
+    mes = seletor_mes.current() + 1
+    ano = int(texto_ano)
+    atualizar_resumo(dc.calcular_resumo_mensal(corridas, ano, mes))
+
+
+def mostrar_resumo_geral():
+    atualizar_resumo(dc.calcular_resumo(corridas))
+    seletor_ano.set("")
+    seletor_mes.set("")
+    seletor_ano.config(values=dc.obter_anos_disponiveis(corridas))
+    mensagem_status.config(text="")
+
+
 caminho_arquivo = os.path.join(os.path.dirname(__file__), "corridas.json")
 corridas = dc.carregar_corridas(caminho_arquivo)
 
@@ -158,7 +194,7 @@ indice_em_edicao = None # cria a variavel para armazenar o indice da corrida que
 
 janela = tk.Tk()
 janela.title("Diário de Corrida")
-janela.geometry("600x480")
+janela.minsize(600, 480)
 titulo = tk.Label(janela, text="Meus treinos")
 titulo.pack()
 
@@ -190,6 +226,18 @@ atualizar_lista_treinos()
 resumo = dc.calcular_resumo(corridas)
 titulo_resumo = tk.Label(janela, text="Resumo das corridas")
 titulo_resumo.pack()
+
+frame_seletores = tk.Frame(janela)
+frame_seletores.pack()
+seletor_mes = ttk.Combobox(frame_seletores, values=meses, state="readonly")
+seletor_mes.pack(side="left")
+seletor_ano = ttk.Combobox(frame_seletores, values=dc.obter_anos_disponiveis(corridas), state="readonly")
+seletor_ano.pack(side="left")
+botao_consultar_resumo = tk.Button(frame_seletores, text="Consultar resumo", command=consultar_resumo_mensal)
+botao_consultar_resumo.pack(side="left")
+botao_consultar_resumo_geral = tk.Button(frame_seletores, text="Consultar resumo geral", command=mostrar_resumo_geral)
+botao_consultar_resumo_geral.pack(side="left")
+
 
 resumo_txt_quantidade= f"Quantidade de corridas: {resumo['numero_corridas']}"
 linha_resumo_quantidade = tk.Label(janela, text=resumo_txt_quantidade)

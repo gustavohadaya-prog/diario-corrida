@@ -43,21 +43,18 @@ def mostrar_pace():
                 "pace" : pace,
                 "data": data.strftime("%Y-%m-%d"),
             }
-
             return corrida
+
 
 def salvar_treino():
     corrida = mostrar_pace()
-
     if corrida is None:
         return
     copia_corridas = corridas.copy()
-
     if indice_em_edicao is not None:
         copia_corridas[indice_em_edicao] = corrida
     else:
         copia_corridas.append(corrida)
-
     try:
         dc.salvar_corridas(copia_corridas, caminho_arquivo)
     except OSError:
@@ -141,7 +138,6 @@ def iniciar_edicao():
         data = datetime.datetime.strptime(treino["data"], "%Y-%m-%d")
         data_formatada = data.strftime("%d/%m/%Y")
         entrada_data.insert(0, data_formatada)
-
 
 
 def atualizar_lista_treinos():

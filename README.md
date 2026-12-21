@@ -21,7 +21,7 @@ fundamentos de computação.
 - Validar os dados informados antes do salvamento.
 - Armazenar os dados localmente em arquivo JSON.
 
-### Exclusivas da interface gráfica
+### Recursos da interface gráfica
 
 - Visualizar uma prévia do pace antes de salvar o treino.
 - Consultar o resumo mensal por meio de seletores de mês e ano.
@@ -30,7 +30,7 @@ fundamentos de computação.
 - Cancelar uma edição sem alterar os dados registrados.
 - Atualizar automaticamente o histórico e o resumo após alterações.
 
-### Exclusivas do terminal
+### Recursos do terminal
 
 - Consultar o resumo de um período personalizado, incluindo as datas
   inicial e final.

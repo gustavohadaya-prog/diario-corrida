@@ -1,37 +1,109 @@
-# Diário de Corridas
+# Diário de Corrida
 
-Programa em Python para registrar treinos de corrida, acompanhar os resultados e consultar o histórico pelo terminal.
+Programa em Python para registrar treinos de corrida, acompanhar os
+resultados e consultar o histórico. Pode ser utilizado pelo terminal
+ou por meio de uma interface gráfica.
 
-Projeto desenvolvido durante meus estudos de programação e fundamentos de computação.
+Projeto desenvolvido durante meus estudos de programação e
+fundamentos de computação.
 
 ## Funcionalidades
 
-- Adicionar corridas com distância, tempo e data.
-- Calcular o pace de cada corrida, em minutos por quilômetro.
-- Listar as corridas registradas.
-- Mostrar um resumo com quantidade de corridas, distância total, tempo total e pace médio.
-- Filtrar corridas por um período, incluindo as datas inicial e final.
-- Editar uma corrida, com a opção de pressionar Enter para manter os valores atuais.
-- Excluir uma corrida após confirmação.
-- Zerar todas as corridas, com a opção de criar um backup antes.
-- Restaurar um backup, com prévia dos dados e confirmação da substituição.
+### Funcionalidades comuns
+
+- Registrar corridas com distância, tempo e data.
+- Calcular o pace de cada corrida em minutos por quilômetro.
+- Consultar o histórico de corridas.
+- Visualizar o resumo geral com quantidade de corridas, distância total,
+  tempo total e pace médio.
+- Editar corridas cadastradas.
+- Excluir corridas mediante confirmação.
+- Validar os dados informados antes do salvamento.
+- Armazenar os dados localmente em arquivo JSON.
+
+### Exclusivas da interface gráfica
+
+- Visualizar uma prévia do pace antes de salvar o treino.
+- Consultar o resumo mensal por meio de seletores de mês e ano.
+- Alternar entre o resumo mensal e o resumo geral.
+- Identificar visualmente o treino em edição.
+- Cancelar uma edição sem alterar os dados registrados.
+- Atualizar automaticamente o histórico e o resumo após alterações.
+
+### Exclusivas do terminal
+
+- Consultar o resumo de um período personalizado, incluindo as datas
+  inicial e final.
+- Editar uma corrida mantendo os valores atuais ao pressionar Enter.
+- Apagar todas as corridas, com a opção de criar um backup antes.
+- Restaurar um backup com prévia dos dados e confirmação da substituição.
 
 ## Tecnologias
 
 - Python.
-- Módulos da biblioteca padrão: `json`, `datetime`, `os` e `math`.
-- Arquivos JSON para armazenar os dados.
+- Módulos da biblioteca padrão:
+  - `tkinter`: construção da interface gráfica.
+  - `datetime`: manipulação e formatação de datas.
+  - `calendar`: identificação do último dia de cada mês.
+  - `json`: leitura e gravação dos dados.
+  - `os`: manipulação de caminhos e arquivos.
+  - `math`: validação de valores numéricos finitos.
+- JSON para armazenamento local dos dados.
 
-O ambiente usado no desenvolvimento é Windows, Python 3.15 e VS Code. O programa não utiliza bibliotecas externas.
+O projeto foi desenvolvido em ambiente Windows, utilizando
+Python 3.15 e VS Code. Não utiliza bibliotecas externas.
 
 ## Como executar
 
-1. Abra a pasta do projeto no VS Code.
-2. Abra o arquivo `diario_corrida.py`.
-3. Execute esse arquivo com o interpretador Python instalado.
-4. Escolha uma opção no menu do terminal. Para sair, digite `0`.
+É necessário ter o Python 3.12 ou superior instalado.
+Para utilizar a interface gráfica, é necessário suporte ao Tkinter.
 
-Informe as datas no formato `DD/MM/AAAA`. Para valores decimais, use ponto, como em `5.5`.
+Abra o terminal na pasta do projeto e escolha uma das formas
+de execução abaixo.
+
+### Na interface gráfica
+
+Execute:
+
+```bash
+python diario_corrida_gui.py
+```
+
+Utilize os campos e botões da janela para registrar, consultar
+e gerenciar seus treinos.
+
+### No terminal
+
+Execute:
+
+```bash
+python diario_corrida.py
+```
+
+Escolha uma das opções do menu digitando o número correspondente.
+Para encerrar o programa, digite `0`.
+
+### Formato dos dados
+
+- Distância: quilômetros (exemplo: `5.5`).
+- Tempo: minutos (exemplo: `30.5`).
+- Data: `DD/MM/AAAA` (exemplo: `20/12/2026`).
+
+Utilize ponto como separador decimal.
+
+## Como utilizar
+
+### Consulta mensal
+
+Na interface gráfica, selecione o mês e o ano desejados e clique
+em **Consultar resumo**. Apenas os anos com corridas cadastradas
+ficam disponíveis para seleção.
+
+A consulta mensal altera apenas os indicadores do resumo.
+O histórico continua exibindo todas as corridas cadastradas.
+
+Para visualizar novamente os dados de todas as corridas,
+clique em **Consultar resumo geral**.
 
 ## Armazenamento dos dados
 
@@ -45,16 +117,13 @@ O `.gitignore` mantém os dados de uso, os backups e os arquivos temporários fo
 
 ## Estado atual e próximos passos
 
-O programa funciona pelo terminal. A próxima meta é concluir
-a primeira versão do núcleo e começar a interface gráfica.
+O Diário de Corrida já pode ser utilizado pelo terminal ou pela
+interface gráfica. Ambas as versões compartilham o mesmo histórico
+de treinos.
 
-- [x] Implementar cadastro, edição, exclusão, resumos e backups.
-- [x] Permitir importar as funções sem iniciar o menu.
-- [x] Compartilhar a formatação das corridas entre as listagens.
-- [x] Separar o cálculo do resumo de sua exibição.
-- [x] Separar a validação de uma corrida da leitura do arquivo.
-- [x] Verificar rejeição de infinito e resumo com lista vazia.
-- [ ] Concluir a conferência dos fluxos de salvamento e carregamento.
-- [ ] Registrar a primeira versão estável do núcleo.
-- [ ] Criar a primeira janela gráfica e integrar as funcionalidades.
-- [ ] Preparar uma versão executável para distribuição.
+As próximas etapas do projeto são:
+
+- Revisar a organização do código e a documentação.
+- Separar os dados do usuário dos arquivos do programa.
+- Disponibilizar uma versão instalável para Windows.
+- Permitir atualizações sem perda do histórico de treinos.

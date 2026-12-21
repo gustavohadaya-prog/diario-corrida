@@ -334,31 +334,46 @@ def carregar_corridas(local_arquivo, permitir_ausente=True):
             raise
 
 
-def encontrar_backups(pasta_programa):
-	nomes = os.listdir(pasta_programa)
+def encontrar_backups(pasta_dados):
+	nomes = os.listdir(pasta_dados)
 	backups =[]
 	for nome in nomes:
-		caminho = os.path.join(pasta_programa, nome)
+		caminho = os.path.join(pasta_dados, nome)
 		if nome.startswith("backup-") and nome.endswith(".json") and os.path.isfile(caminho):
 			backups.append(nome)
 	return backups
 
 
+def obter_pasta_dados():
+    """Retorna o caminho da pasta de dados do programa.
+
+    Cria a pasta caso ela ainda não exista.
+    Levanta OSError se LOCALAPPDATA estiver ausente ou se
+    não for possível criar a pasta.
+    """
+    pasta_usuario = os.getenv("LOCALAPPDATA")
+    if pasta_usuario is None:
+        raise OSError("Não foi possível localizar a pasta de dados do usuário.")
+
+    pasta_dados = os.path.join(pasta_usuario, "DiarioDeCorrida")
+    os.makedirs(pasta_dados, exist_ok=True)
+    return pasta_dados
+
 ########################################################################################################################################################################
 def main():
     try:
-        pasta_programa = os.path.dirname(__file__)
-        local_arquivo = os.path.join(pasta_programa, "corridas.json")
+        pasta_dados = obter_pasta_dados()
+        local_arquivo = os.path.join(pasta_dados, "corridas.json")
         corridas = carregar_corridas(local_arquivo, permitir_ausente=True)
     except json.JSONDecodeError:
         print("Não foi possível carregar as corridas. O arquivo contém um JSON inválido e o programa será encerrado.")
-        raise SystemExit
+        raise SystemExit(1)
     except ValueError as erro:
         print(erro)
-        raise SystemExit
+        raise SystemExit(1)
     except OSError:
         print("Não foi possível acessar o arquivo.")
-        raise SystemExit
+        raise SystemExit(1)
 
 
     menu = -1
@@ -402,7 +417,7 @@ def main():
                 if escolha_backup == "s":
                     agora = datetime.datetime.now()
                     nome_backup = f"backup-{agora.strftime("%Y-%m-%d_%H-%M-%S")}.json"
-                    caminho_backup = os.path.join(pasta_programa, nome_backup)
+                    caminho_backup = os.path.join(pasta_dados, nome_backup)
 
                     try:
                         salvar_corridas(corridas, caminho_backup)
@@ -490,7 +505,7 @@ def main():
                 else:
                     print("Operação cancelada")
         elif menu == 8:
-            backups = encontrar_backups(pasta_programa)
+            backups = encontrar_backups(pasta_dados)
             if len(backups) == 0:
                 print("Nenhum backup encontrado.")
             else:
@@ -505,7 +520,7 @@ def main():
                     print("Operação Cancelada.")
                 else:
                     nome_backup = backups[numero_backup - 1]
-                    caminho_backup = os.path.join(pasta_programa, nome_backup)
+                    caminho_backup = os.path.join(pasta_dados, nome_backup)
                     try:
                         corridas_backup = carregar_corridas(caminho_backup, permitir_ausente=False)
                     except FileNotFoundError:

@@ -2,6 +2,7 @@ import tkinter as tk
 import diario_corrida as dc
 import os
 import datetime
+import json
 from tkinter import messagebox
 from tkinter import ttk
 
@@ -183,14 +184,30 @@ def mostrar_resumo_geral():
     mensagem_status.config(text="")
 
 
-caminho_arquivo = os.path.join(os.path.dirname(__file__), "corridas.json")
-corridas = dc.carregar_corridas(caminho_arquivo)
-
-indice_em_edicao = None # cria a variavel para armazenar o indice da corrida que sera editada #
-
 janela = tk.Tk()
 janela.title("Diário de Corrida")
 janela.minsize(600, 480)
+
+try:
+    pasta_dados = dc.obter_pasta_dados()
+    caminho_arquivo = os.path.join(pasta_dados, "corridas.json")
+    corridas = dc.carregar_corridas(caminho_arquivo)
+except json.JSONDecodeError:
+    messagebox.showerror("Erro", "Não foi possível carregar as corridas. O arquivo contém um JSON inválido e o programa será encerrado.", parent=janela)
+    janela.destroy()
+    raise SystemExit(1)
+except ValueError as erro:
+    messagebox.showerror("Erro", str(erro), parent=janela)
+    janela.destroy()
+    raise SystemExit(1)
+except OSError:
+    messagebox.showerror("Erro", "Não foi possível acessar os dados do programa.", parent=janela)
+    janela.destroy()
+    raise SystemExit(1)
+
+
+indice_em_edicao = None # cria a variavel para armazenar o indice da corrida que sera editada #
+
 titulo = tk.Label(janela, text="Meus treinos")
 titulo.pack()
 

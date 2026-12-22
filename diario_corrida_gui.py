@@ -21,6 +21,8 @@ meses = [
     "Dezembro",
 ]
 
+VERSAO = "1.0.1"
+
 
 def mostrar_pace():
     texto_tempo_corrida = entrada_tempo.get()
@@ -193,7 +195,7 @@ def mostrar_resumo_geral():
 
 
 janela = tk.Tk()
-janela.title("Diário de Corrida")
+janela.title(f"Diário de Corrida - v{VERSAO}")
 janela.minsize(600, 480)
 
 try:

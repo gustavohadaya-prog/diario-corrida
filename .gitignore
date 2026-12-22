@@ -8,4 +8,5 @@ __pycache__/
 build/
 dist/
 
-instaladores/DiarioDeCorrida-1.0.0-Setup.exe
+# Instaladores gerados pelo Inno Setup
+instaladores/

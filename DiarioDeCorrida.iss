@@ -3,7 +3,7 @@
 ; Non-commercial use only.
 
 #define MyAppName "Diário de Corrida"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "Gustavo Hadaya"
 #define MyAppURL "https://github.com/gustavohadaya-prog/diario-corrida"
 #define EscapeConstArgument(Value) StringChange(StringChange(StringChange(Value, "%", "%25"), ",", "%2c"), "}", "%7d")

@@ -55,8 +55,11 @@ Python 3.15 e VS Code. Não utiliza bibliotecas externas.
 
 ## Como executar
 
-É necessário ter o Python 3.12 ou superior instalado.
-Para utilizar a interface gráfica, é necessário suporte ao Tkinter.
+### Requisitos
+
+- Windows com a variável de ambiente `LOCALAPPDATA` disponível.
+- Python 3.12 ou superior.
+- Suporte ao Tkinter para utilizar a interface gráfica.
 
 Abra o terminal na pasta do projeto e escolha uma das formas
 de execução abaixo.
@@ -107,23 +110,79 @@ clique em **Consultar resumo geral**.
 
 ## Armazenamento dos dados
 
-As corridas ficam em `corridas.json`, na mesma pasta de `diario_corrida.py`. Quando esse arquivo ainda não existe, o programa começa com uma lista vazia e cria o arquivo no primeiro salvamento.
+Os dados do usuário são armazenados separadamente dos arquivos
+do programa, na seguinte pasta do Windows:
 
-O salvamento grava os dados em um arquivo temporário antes de substituir o arquivo de destino. As alterações na lista usada pelo programa são confirmadas após o salvamento bem-sucedido.
+```text
+%LOCALAPPDATA%\DiarioDeCorrida
+```
 
-Os backups usam nomes como `backup-2026-10-30_19-18-01.json` e ficam na mesma pasta do programa. Restaurar um backup substitui a lista atual de corridas.
+Para acessar essa pasta, pressione `Win + R`, digite o caminho
+acima e pressione Enter.
 
-O `.gitignore` mantém os dados de uso, os backups e os arquivos temporários fora do histórico do Git.
+A pasta é criada automaticamente pelo programa, caso ainda
+não exista.
+
+### Histórico de corridas
+
+As corridas são armazenadas no arquivo `corridas.json`.
+
+Quando esse arquivo ainda não existe, o programa começa com
+uma lista vazia e cria o arquivo no primeiro salvamento.
+
+O terminal e a interface gráfica compartilham o mesmo histórico
+de corridas.
+
+O salvamento grava os dados em um arquivo temporário antes de
+substituir o arquivo de destino. As alterações na lista utilizada
+pelo programa são confirmadas após o salvamento bem-sucedido.
+
+### Backups
+
+Os backups são armazenados na mesma pasta de dados do usuário
+e utilizam nomes como:
+
+```text
+backup-2026-12-21_09-24-07.json
+```
+
+A criação de backups antes de apagar todas as corridas e a
+restauração de backups estão disponíveis pelo terminal.
+
+A restauração de um backup substitui o histórico atual de
+corridas após a confirmação do usuário.
+
+### Migração de dados de versões anteriores
+
+Versões anteriores armazenavam o histórico de corridas e os
+backups na própria pasta do programa.
+
+A migração desses arquivos não é automática.
+
+Para transferir os dados antigos:
+
+1. Execute a nova versão do programa para criar a pasta de dados.
+2. Feche o programa.
+3. Faça uma cópia de segurança dos arquivos antigos e atuais.
+4. Localize o arquivo `corridas.json` na pasta da versão anterior.
+5. Copie o arquivo para `%LOCALAPPDATA%\DiarioDeCorrida` somente
+   se ainda não existir um arquivo com o mesmo nome no destino.
+6. Copie os backups antigos, evitando substituir arquivos existentes.
+7. Abra o programa e confira o histórico de corridas.
+
+**Atenção:** se já existir um arquivo `corridas.json` na nova pasta,
+não o substitua sem antes verificar seu conteúdo. O programa ainda
+não oferece uma função para mesclar históricos de corridas.
 
 ## Estado atual e próximos passos
 
 O Diário de Corrida já pode ser utilizado pelo terminal ou pela
-interface gráfica. Ambas as versões compartilham o mesmo histórico
-de treinos.
+interface gráfica. Os dados do usuário são armazenados separadamente
+dos arquivos do programa.
 
 As próximas etapas do projeto são:
 
 - Revisar a organização do código e a documentação.
-- Separar os dados do usuário dos arquivos do programa.
-- Disponibilizar uma versão instalável para Windows.
-- Permitir atualizações sem perda do histórico de treinos.
+- Gerar uma versão executável para Windows.
+- Disponibilizar uma versão instalável.
+- Testar atualizações preservando o histórico de treinos.

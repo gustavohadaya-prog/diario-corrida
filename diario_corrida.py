@@ -335,13 +335,25 @@ def carregar_corridas(local_arquivo, permitir_ausente=True):
 
 
 def encontrar_backups(pasta_dados):
-	nomes = os.listdir(pasta_dados)
-	backups =[]
-	for nome in nomes:
-		caminho = os.path.join(pasta_dados, nome)
-		if nome.startswith("backup-") and nome.endswith(".json") and os.path.isfile(caminho):
-			backups.append(nome)
-	return backups
+    """Retorna uma lista com os nomes dos arquivos de backup.
+
+    Considera arquivos cujos nomes começam com 'backup-' e
+    terminam com '.json'. Retorna uma lista vazia caso nenhum
+    arquivo corresponda a esses critérios.
+
+    Levanta OSError se não for possível listar o diretório.
+    """
+    nomes = os.listdir(pasta_dados)
+    backups = []
+    for nome in nomes:
+        caminho = os.path.join(pasta_dados, nome)
+        if (
+            nome.startswith("backup-")
+            and nome.endswith(".json")
+            and os.path.isfile(caminho)
+        ):
+            backups.append(nome)
+    return backups
 
 
 def obter_pasta_dados():

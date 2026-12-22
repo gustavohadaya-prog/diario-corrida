@@ -7,3 +7,5 @@ __pycache__/
 # Arquivos gerados pelo PyInstaller
 build/
 dist/
+
+instaladores/DiarioDeCorrida-1.0.0-Setup.exe

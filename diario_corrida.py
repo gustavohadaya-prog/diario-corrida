@@ -1,13 +1,9 @@
-import json    # import importa o módulo
-                # modulo conjunto de ferramentas, funções, métodos(operações como o append)
-                #json é um módulo ja instalado pelo python
-                # é uma forma estruturada de texto para parmazenar dicionario e listas, de forma que o python consiga ler e identificar suas informações corretamente.
+import json
 import datetime
 import os
 import math
 import calendar
 
-corridas = []
 
 def converter_decimal_positivo(texto):
     numero = float(texto)
@@ -32,6 +28,7 @@ def pedir_decimal(mensagem, valor_atual=None):
                 print("Digite um número finito e maior que zero.")
         except ValueError:
             print("Digite um numero. Use ponto para decimais.")
+
 
 def pedir_sim_não(mensagem):
     while True:
@@ -63,7 +60,7 @@ def pedir_numero_item(quantidade_itens, permitir_cancelar=False):
     while True:
         try:
             numero = int(input("Escolha uma opção: "))
-            if permitir_cancelar == True:
+            if permitir_cancelar:
                 if numero == 0:
                     return 0
             if numero <= quantidade_itens and numero > 0:
@@ -89,13 +86,13 @@ def pedir_dados_corridas(corrida_atual=None):
     tempo_min = pedir_decimal("Tempo em minutos: ", tempo_atual)
     data = pedir_data("Data do treino (DD/MM/AAAA):", data_corrida_atual)
     data_texto = data.strftime("%Y-%m-%d")
-    pace = calcular_pace(distancia_km,tempo_min)
+    pace = calcular_pace(distancia_km, tempo_min)
 
     corrida = {
-    "distancia_km" : distancia_km,
-    "tempo_min" : tempo_min,
-    "pace" : pace,
-    "data" : data_texto
+        "distancia_km": distancia_km,
+        "tempo_min": tempo_min,
+        "pace": pace,
+        "data": data_texto
     }
     return corrida
 
@@ -175,16 +172,16 @@ def calcular_resumo(corridas):
     pace_medio = calcular_pace_medio(corridas)
 
     resumo = {
-    "numero_corridas" : numero_corridas,
-    "distancia_total" : distancia_total,
-    "tempo_total" : tempo_total,
-    "pace_medio" : pace_medio,
+        "numero_corridas": numero_corridas,
+        "distancia_total": distancia_total,
+        "tempo_total": tempo_total,
+        "pace_medio": pace_medio,
     }
     return resumo
 
 
 def mostrar_resumo(corridas):
-    if len(corridas)> 0:
+    if len(corridas) > 0:
         resumo = calcular_resumo(corridas)
         corridas_selecionadas = resumo["numero_corridas"]
         distancia_total_selecionada = resumo["distancia_total"]
@@ -231,7 +228,7 @@ def listar_corridas(corridas):
     else:
         for i in range(len(corridas)):
             texto = formatar_corrida(corridas[i])
-            print(f"{i+1} - {texto}")
+            print(f"{i + 1} - {texto}")
 
 
 def listar_corrida(corrida_selecionada, numero_corrida):
@@ -328,7 +325,7 @@ def carregar_corridas(local_arquivo, permitir_ausente=True):
                 validar_corrida(dado)
             return dados
     except FileNotFoundError:
-        if permitir_ausente == True:
+        if permitir_ausente:
             return []
         else:
             raise
@@ -371,8 +368,9 @@ def obter_pasta_dados():
     os.makedirs(pasta_dados, exist_ok=True)
     return pasta_dados
 
-########################################################################################################################################################################
+
 def main():
+    """Inicializa o programa e gerencia o menu interativo do terminal."""
     try:
         pasta_dados = obter_pasta_dados()
         local_arquivo = os.path.join(pasta_dados, "corridas.json")
@@ -387,17 +385,12 @@ def main():
         print("Não foi possível acessar o arquivo.")
         raise SystemExit(1)
 
-
     menu = -1
-
     while menu != 0:
         mostrar_menu()
         menu = checar_menu()
-
-        ########################            MENU 1
         if menu == 1:
             corrida = pedir_dados_corridas()
-
             corridas_atualizadas = corridas.copy()
             corridas_atualizadas.append(corrida)
             try:
@@ -409,23 +402,16 @@ def main():
                 print("Salvo com sucesso.")
                 listar_corrida(corrida, len(corridas))
 
-
-
-
-        ######################################################## MENU 2
         elif menu == 2:
             listar_corridas(corridas)
 
-        ############################################## MENU 3
         elif menu == 3:
             mostrar_resumo(corridas)
-        ##################################################### MENU 6
+
         elif menu == 7:
             escolha = pedir_sim_não("Deseja zerar todas as corridas? (s/n): ")
-
             if escolha == "s":
                 escolha_backup = pedir_sim_não("Deseja salvar um backup das corridas atuais? (s/n): ")
-
                 if escolha_backup == "s":
                     agora = datetime.datetime.now()
                     nome_backup = f"backup-{agora.strftime("%Y-%m-%d_%H-%M-%S")}.json"
@@ -439,18 +425,15 @@ def main():
                         print("Operação cancelada.")
                     else:
                         corridas = apagar_corridas(corridas, local_arquivo)
-
                 elif escolha_backup == "n":
                     escolha_sem_backup = pedir_sim_não("Deseja prosseguir sem salvar um backup? (s/n): ")
-
                     if escolha_sem_backup == "s":
                         corridas = apagar_corridas(corridas, local_arquivo)
                     else:
                         print("Operação cancelada")
-
             elif escolha == "n":
                 print("Operação cancelada")
-        ##################################################### MENU 4
+
         elif menu == 4:
             data_inicial = pedir_data("Data inicial (DD/MM/AAAA): ")
             data_final = pedir_data("Data final (DD/MM/AAAA): ")
@@ -461,18 +444,16 @@ def main():
                 data_final = pedir_data("Data final (DD/MM/AAAA): ")
 
             selecionadas = filtrar_periodo(corridas, data_inicial, data_final)
-
-            if len(selecionadas)> 0:
+            if len(selecionadas) > 0:
                 mostrar_resumo(selecionadas)
-
                 print("----------- Corridas no período -------------------")
                 listar_corridas(selecionadas)
             else:
                 print("Nenhuma corrida encontrada nesse período.")
-        ###################################################### MENU 5
+
         elif menu == 5:
             listar_corridas(corridas)
-            if len(corridas)>0:
+            if len(corridas) > 0:
                 numero_corrida = pedir_numero_item(len(corridas))
                 indice_corrida = numero_corrida - 1
                 corrida_escolhida = corridas[indice_corrida]
@@ -491,14 +472,12 @@ def main():
                     else:
                         corridas = corridas_atualizadas
                         print("Corrida editada com sucesso")
-
                 else:
                     print("Operação cancelada")
 
-        ###################################################### MENU 6
         elif menu == 6:
             listar_corridas(corridas)
-            if len(corridas)>0:
+            if len(corridas) > 0:
                 numero_corrida = pedir_numero_item(len(corridas))
                 indice_corrida = numero_corrida - 1
                 corrida_escolhida = corridas[indice_corrida]
@@ -516,18 +495,16 @@ def main():
                         print("Exclusão confirmada")
                 else:
                     print("Operação cancelada")
+
         elif menu == 8:
             backups = encontrar_backups(pasta_dados)
             if len(backups) == 0:
                 print("Nenhum backup encontrado.")
             else:
                 for i in range(len(backups)):
-                    print(f"{i+1} - {backups[i]}")
-
+                    print(f"{i + 1} - {backups[i]}")
                 print("0 - Cancelar.")
                 numero_backup = pedir_numero_item(len(backups), permitir_cancelar=True)
-
-
                 if numero_backup == 0:
                     print("Operação Cancelada.")
                 else:
@@ -543,7 +520,6 @@ def main():
                         print(erro)
                     except OSError:
                         print("Não foi possível acessar o backup")
-
                     else:
                         listar_corridas(corridas_backup)
                         resposta = pedir_sim_não("Restaurar este backup substituirá todas as corridas atuais. Continuar? (s/n): ")
@@ -557,5 +533,7 @@ def main():
                                 print("Backup restaurado com sucesso.")
                         else:
                             print("Operação cancelada.")
+
+
 if __name__ == "__main__":
     main()

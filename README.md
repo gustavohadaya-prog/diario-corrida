@@ -29,6 +29,7 @@ fundamentos de computação.
 - Identificar visualmente o treino em edição.
 - Cancelar uma edição sem alterar os dados registrados.
 - Atualizar automaticamente o histórico e o resumo após alterações.
+- Consultar a versão do programa na barra de título.
 
 ### Recursos do terminal
 
@@ -51,9 +52,19 @@ fundamentos de computação.
 - JSON para armazenamento local dos dados.
 
 O projeto foi desenvolvido em ambiente Windows, utilizando
-Python 3.15 e VS Code. Não utiliza bibliotecas externas.
+Python 3.15 e VS Code.
 
-## Como executar
+Para execução pelo código-fonte, o programa utiliza apenas
+módulos da biblioteca padrão do Python.
+
+Para o empacotamento e a geração do instalador, são utilizadas
+as seguintes ferramentas:
+
+- PyInstaller: geração do executável e inclusão das dependências
+  necessárias para execução.
+- Inno Setup: criação do instalador para Windows.
+
+## Como executar pelo código-fonte
 
 ### Requisitos
 
@@ -68,7 +79,7 @@ de execução abaixo.
 
 Execute:
 
-```bash
+```powershell
 python diario_corrida_gui.py
 ```
 
@@ -79,12 +90,14 @@ e gerenciar seus treinos.
 
 Execute:
 
-```bash
+```powershell
 python diario_corrida.py
 ```
 
 Escolha uma das opções do menu digitando o número correspondente.
 Para encerrar o programa, digite `0`.
+
+## Como utilizar
 
 ### Formato dos dados
 
@@ -93,8 +106,6 @@ Para encerrar o programa, digite `0`.
 - Data: `DD/MM/AAAA` (exemplo: `20/12/2026`).
 
 Utilize ponto como separador decimal.
-
-## Como utilizar
 
 ### Consulta mensal
 
@@ -174,15 +185,87 @@ Para transferir os dados antigos:
 não o substitua sem antes verificar seu conteúdo. O programa ainda
 não oferece uma função para mesclar históricos de corridas.
 
-## Estado atual e próximos passos
+## Empacotamento e geração do instalador
 
-O Diário de Corrida já pode ser utilizado pelo terminal ou pela
-interface gráfica. Os dados do usuário são armazenados separadamente
-dos arquivos do programa.
+Esta etapa é destinada a quem deseja gerar o executável e o
+instalador a partir do código-fonte.
 
-As próximas etapas do projeto são:
+### Ambiente de desenvolvimento utilizado
 
-- Revisar a organização do código e a documentação.
-- Gerar uma versão executável para Windows.
-- Disponibilizar uma versão instalável.
-- Testar atualizações preservando o histórico de treinos.
+- Windows 11 de 64 bits.
+- Python 3.15.0.
+- PyInstaller 6.22.3.
+- Inno Setup 7.1.1.
+
+### Preparação do ambiente virtual
+
+Na pasta do projeto, crie um ambiente virtual:
+
+```powershell
+python -m venv .venv
+```
+
+Instale as dependências de empacotamento:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+```
+
+### Geração do executável
+
+Execute:
+
+```powershell
+.\.venv\Scripts\python.exe -m PyInstaller DiarioDeCorrida.spec
+```
+
+Os arquivos necessários para execução serão gerados em:
+
+```text
+dist\DiarioDeCorrida\
+```
+
+O executável depende dos demais arquivos dessa pasta.
+Para utilizá-lo sem instalação, mantenha toda a estrutura gerada.
+
+### Geração do instalador
+
+1. Instale o Inno Setup.
+2. Abra o arquivo `DiarioDeCorrida.iss` no Inno Setup.
+3. Compile o script pressionando `Ctrl + F9`.
+
+O instalador será gerado na pasta `instaladores/`.
+
+### Geração de uma nova versão
+
+1. Atualize a constante `VERSAO` em `diario_corrida_gui.py`.
+2. Atualize `MyAppVersion` em `DiarioDeCorrida.iss`.
+3. Gere novamente o executável com o PyInstaller.
+4. Compile novamente o instalador com o Inno Setup.
+5. Teste a instalação e a preservação dos dados do usuário.
+
+Mantenha o mesmo `AppId` no script de instalação para que
+as novas versões sejam identificadas como atualizações do
+mesmo aplicativo.
+
+### Arquivos gerados
+
+As pastas `build/`, `dist/` e `instaladores/` contêm arquivos
+gerados durante o processo de construção do programa e são
+ignoradas pelo Git.
+
+Os arquivos de configuração e as dependências necessárias
+para reproduzir esse processo estão registrados no repositório.
+
+## Estado atual do projeto
+
+O Diário de Corrida possui uma versão funcional para Windows,
+com interface gráfica, armazenamento local, sistema de backup
+pelo terminal e instalador próprio.
+
+A instalação e a atualização da versão 1.0.0 para a versão 1.0.1
+foram testadas no Windows 11, com preservação do histórico de
+corridas.
+
+O projeto permanece aberto a melhorias e novas funcionalidades,
+conforme a evolução dos meus estudos de programação.
